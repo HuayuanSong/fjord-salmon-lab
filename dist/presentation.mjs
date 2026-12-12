@@ -1,5 +1,32 @@
 import { DAYS } from "./model.mjs";
 
+export function biomassComparison(tonnes) {
+  const magnitude = Math.abs(tonnes);
+  if (magnitude < 1e-9) return "the same biomass as";
+  const amount =
+    magnitude >= 0.1
+      ? `${magnitude.toFixed(1)} tonnes`
+      : magnitude >= 0.001
+        ? `${Math.round(magnitude * 1000)} kg`
+        : "under 1 kg";
+  return `${amount} ${tonnes > 0 ? "more" : "less"} than`;
+}
+
+// Choose a step with two significant digits for small values. Rounding
+// each label independently can give multiple grid lines the same label.
+export function chartAxis(metric, maximum) {
+  if (metric === "N")
+    return { maximum: 100, labels: ["0", "25", "50", "75", "100"] };
+  const rawStep = Math.max(0.1, maximum * 1.12) / 4;
+  const decimals = Math.max(0, 1 - Math.floor(Math.log10(rawStep)));
+  const scale = 10 ** decimals;
+  const step = Math.ceil(rawStep * scale) / scale;
+  return {
+    maximum: step * 4,
+    labels: Array.from({ length: 5 }, (_, i) => (step * i).toFixed(decimals)),
+  };
+}
+
 export function seasonLabel(day) {
   if (day === DAYS) return "A SEASON COMPLETE";
   if (day < 60 || day >= 330) return "EARLY SPRING";

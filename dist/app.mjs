@@ -1,5 +1,11 @@
 import { SimulationRunner } from "./simulation-runner.mjs";
-import { describeDay, seasonLabel } from "./presentation.mjs";
+import {
+  biomassComparison,
+  chartAxis,
+  describeDay,
+  seasonLabel,
+} from "./presentation.mjs";
+import { seasonCsv } from "./export.mjs";
 import { DIALOG_CONTENT } from "./dialog-content.mjs";
 import {
   DEFAULTS,
@@ -24,7 +30,7 @@ const numberFormatter = new Intl.NumberFormat("en-GB");
 let parameters = { ...DEFAULTS },
   selectedPreset = "response",
   day = 0,
-  playing = false,
+  playbackFrame = null,
   speed = 30,
   lastPlaybackTime = 0,
   pendingDays = 0,
@@ -68,13 +74,21 @@ function syncControls() {
     $(k + "-value").textContent = `Day ${parameters[k]}`;
   $("lice-settings").hidden = !parameters.infestation;
   $("treatment-settings").hidden = !parameters.treatment;
+  const preset = PRESETS[selectedPreset];
+  const unchanged = Object.entries(preset.values).every(
+    ([key, value]) => parameters[key] === value,
+  );
   document.querySelectorAll("[data-preset]").forEach((button) => {
-    const on = button.dataset.preset === selectedPreset;
+    const on = unchanged && button.dataset.preset === selectedPreset;
     button.classList.toggle("active", on);
     button.setAttribute("aria-pressed", String(on));
   });
-  $("scene-title").textContent =
-    PRESETS[selectedPreset]?.name || "Your own experiment";
+  $("scene-title").textContent = unchanged
+    ? preset.name
+    : "Your own experiment";
+  const reset = $("reset-settings");
+  reset.title = `Restore settings for “${preset.name}”`;
+  reset.setAttribute("aria-label", reset.title);
 }
 function choosePreset(key) {
   selectedPreset = key;
@@ -112,7 +126,8 @@ $("reset-settings").addEventListener("click", () =>
   choosePreset(selectedPreset),
 );
 function pause() {
-  playing = false;
+  if (playbackFrame !== null) cancelAnimationFrame(playbackFrame);
+  playbackFrame = null;
   $("play-icon").textContent = "▶";
   $("play-label").textContent = day >= DAYS ? "Replay" : "Play season";
   $("play").setAttribute(
@@ -121,15 +136,15 @@ function pause() {
   );
 }
 $("play").addEventListener("click", () => {
-  if (playing) pause();
+  if (playbackFrame !== null) pause();
   else {
     if (day >= DAYS) {
       day = 0;
       renderDay();
     }
-    playing = true;
     pendingDays = 0;
     lastPlaybackTime = performance.now();
+    playbackFrame = requestAnimationFrame(tick);
     $("play-icon").textContent = "Ⅱ";
     $("play-label").textContent = "Pause";
     $("play").setAttribute("aria-label", "Pause the season");
@@ -167,12 +182,8 @@ $("show-lice").addEventListener("click", () => {
   renderDay();
 });
 function tick(now) {
-  requestAnimationFrame(tick);
-  if (!playing || !data) {
-    lastPlaybackTime = now;
-    return;
-  }
-  if (document.hidden) {
+  playbackFrame = requestAnimationFrame(tick);
+  if (!data || document.hidden) {
     lastPlaybackTime = now;
     return;
   }
@@ -185,7 +196,6 @@ function tick(now) {
     if (day === DAYS) pause();
   }
 }
-requestAnimationFrame(tick);
 function renderDay() {
   if (!data) return;
   const record = data.main[day];
@@ -228,10 +238,10 @@ function renderMarkers() {
   $("event-markers").innerHTML = markers.join("");
 }
 const METRICS = {
-  B: { name: "Biomass", decimals: 0, unit: "tonnes" },
-  lice: { name: "Adult female lice", decimals: 2, unit: "per fish" },
-  W: { name: "Mean fish weight", decimals: 1, unit: "kg" },
-  N: { name: "Survival", decimals: 0, unit: "% of initial fish" },
+  B: { name: "Biomass", unit: "tonnes", band: true },
+  lice: { name: "Adult female lice", unit: "per fish", band: true },
+  W: { name: "Mean fish weight", unit: "kg" },
+  N: { name: "Survival", unit: "% of initial fish" },
 };
 function value(record) {
   if (metric === "W") return record.W / 1000;
@@ -262,14 +272,14 @@ function renderChart() {
   for (const series of [data.main, data.untreated, data.clean]) {
     for (const record of series) max = Math.max(max, value(record));
   }
-  const bandOn = $("show-band").checked && ["B", "lice"].includes(metric);
+  const bandOn = METRICS[metric].band && $("show-band").checked;
   if (bandOn)
     max = Math.max(
       max,
       ...data.band.map((b) => (metric === "B" ? b.Bmax : b.Lmax)),
     );
-  yMax =
-    metric === "N" ? 100 : Math.max(metric === "lice" ? 0.1 : 1, max * 1.12);
+  const axis = chartAxis(metric, max);
+  yMax = axis.maximum;
   const path = (rows) =>
     rows
       .map(
@@ -281,7 +291,7 @@ function renderChart() {
   for (let i = 0; i <= 4; i++) {
     const val = (yMax * i) / 4,
       y = chartY(val);
-    const label = val.toFixed(METRICS[metric].decimals);
+    const label = axis.labels[i];
     svg += `<line x1="${60 * chartScale}" y1="${y}" x2="${chartWidth - 40 * chartScale}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${50 * chartScale}" y="${y + 4 * chartScale}" text-anchor="end" fill="var(--muted)" font-size="${14 * chartScale}" font-family="sans-serif">${label}</text>`;
   }
   const compactTicks = chartWidth / chartScale < 350;
@@ -320,9 +330,10 @@ function renderChart() {
   $("chart").innerHTML = svg;
   $("chart").setAttribute(
     "aria-label",
-    `${METRICS[metric].name}, full-season simulated comparison. Your scenario ends at ${value(data.main.at(-1)).toFixed(2)} ${METRICS[metric].unit}; without intervention ${value(data.untreated.at(-1)).toFixed(2)}.`,
+    `${METRICS[metric].name}, full-season simulated comparison. Your scenario ends at ${value(data.main.at(-1)).toFixed(2)} ${METRICS[metric].unit}. Without intervention, ${value(data.untreated.at(-1)).toFixed(2)}. Without parasites or intervention, ${value(data.clean.at(-1)).toFixed(2)}.`,
   );
-  $("show-band").disabled = !["B", "lice"].includes(metric);
+  $("band-control").hidden = !METRICS[metric].band;
+  $("band-note").hidden = !bandOn;
   renderDay();
 }
 document.querySelectorAll("[data-metric]").forEach((button) =>
@@ -348,7 +359,7 @@ function renderTakeaway() {
     untreatedEnd = data.untreated.at(-1),
     parasiteFreeEnd = data.clean.at(-1),
     biomassDifference = scenarioEnd.B - untreatedEnd.B;
-  if (!data.p.infestation) {
+  if (!data.p.infestation && !data.p.treatment) {
     $("takeaway-title").textContent =
       "Growth and survival tell different stories.";
     $("takeaway-text").textContent =
@@ -357,36 +368,20 @@ function renderTakeaway() {
     $("takeaway-title").textContent =
       "A small parasite can change the whole season.";
     $("takeaway-text").textContent =
-      `This scenario ends with ${scenarioEnd.lice.toFixed(2)} adult female lice per fish and ${(parasiteFreeEnd.B - scenarioEnd.B).toFixed(1)} fewer tonnes than the parasite-free reference. Try adding an intervention and compare.`;
+      `This scenario ends with ${scenarioEnd.lice.toFixed(2)} adult female lice per fish and ${biomassComparison(scenarioEnd.B - parasiteFreeEnd.B)} the parasite-free reference. Try adding an intervention and compare.`;
   } else {
     $("takeaway-title").textContent =
       biomassDifference >= 0
         ? "A response changes the trajectory."
         : "An intervention also carries a cost.";
     $("takeaway-text").textContent =
-      `Your ${scenarioEnd.treatments === 1 ? "intervention" : scenarioEnd.treatments + " interventions"} leads to ${Math.abs(biomassDifference).toFixed(1)} ${biomassDifference >= 0 ? "more" : "fewer"} tonnes than the same conditions without intervention. ${numberFormatter.format(Math.round(scenarioEnd.N))} fish remain. These differences depend on the assumed effects.`;
+      `Your ${scenarioEnd.treatments === 1 ? "intervention leads" : scenarioEnd.treatments + " interventions lead"} to ${biomassComparison(biomassDifference)} the same conditions without intervention. ${numberFormatter.format(Math.round(scenarioEnd.N))} fish remain. These differences depend on the assumed effects.`;
   }
 }
 $("download").addEventListener("click", () => {
   if (!data || $("download").disabled) return;
-  const metadata = `# Fjord illustrative model v0.1 — uncalibrated, no real farm data\n# Parameters: ${JSON.stringify(data.p)}\n# Sensitivity envelope is not a confidence interval\n`;
-  const header =
-    "day,fish_alive,mean_weight_g,biomass_t,adult_female_lice_per_fish,temperature_c,interventions,biomass_without_intervention_t,biomass_without_parasites_t";
-  const rows = data.main.map((record, i) =>
-    [
-      record.day,
-      record.N.toFixed(2),
-      record.W.toFixed(3),
-      record.B.toFixed(4),
-      record.lice.toFixed(5),
-      record.T.toFixed(2),
-      record.treatments,
-      data.untreated[i].B.toFixed(4),
-      data.clean[i].B.toFixed(4),
-    ].join(","),
-  );
   const url = URL.createObjectURL(
-    new Blob([metadata + header + "\n" + rows.join("\n")], {
+    new Blob([seasonCsv(data)], {
       type: "text/csv;charset=utf-8",
     }),
   );

@@ -25,7 +25,9 @@ export class SimulationRunner {
           this.dispatch();
         }
       };
-      worker.onerror = (event) => {
+      // A reply that cannot be deserialized emits messageerror instead of
+      // message. Release the in-flight request in either failure case.
+      worker.onerror = worker.onmessageerror = (event) => {
         if (this.worker !== worker) return;
         event.preventDefault();
         this.useFallback();

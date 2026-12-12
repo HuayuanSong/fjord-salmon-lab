@@ -27,6 +27,14 @@ With Node.js 24 or later installed, `npm start` runs the same server. `npm test`
 
 On phones, **Adjust temperature & events** expands the detailed controls. **How to explore** explains the interactions; **Model notes** documents equations, coefficients and limitations.
 
+The CSV has a header followed by 366 daily records covering days 0–365. The first nine columns contain the original results. The `model` and `setting_*` columns keep each row connected to its assumptions. If you imported an older export by skipping three lines, remove that option for new downloads.
+
+## Verification
+
+The [December 2026 audit](docs/audit-2026-12-12.md) covers the simulation, browser controls, worker fallback, downloads and rendering performance.
+
+To run the optional browser checks, start the local server above. In a separate terminal with Python Playwright and its Chromium browser installed, run `python3 scripts/check_browser.py`. Pass a running site URL as the first argument to check a different server. Set `PLAYWRIGHT_EXECUTABLE_PATH` to use an existing Chrome installation.
+
 ## Hosting
 
 Everything required to run the app is in `dist/`, including `.nojekyll`. Asset and worker paths are relative, so it can run under a GitHub Pages project subpath. There is no backend, API key, external font, paid model API or database. A Web Worker calculates the scenarios, with a synchronous fallback.
@@ -66,5 +74,6 @@ These sources provide context and possible directions for a later calibrated mod
 | `dist/model.mjs`                                                   | Pure simulation, presets and sensitivity runs           |
 | `dist/worker.mjs`, `dist/simulation-runner.mjs`                    | Background computation, coalesced requests and fallback |
 | `dist/scene.mjs`                                                   | Canvas illustration, with reduced-motion support        |
-| `dist/app.mjs`, `dist/presentation.mjs`, `dist/dialog-content.mjs` | Playback, chart, explanations, dialogs and CSV export   |
+| `dist/app.mjs`, `dist/presentation.mjs`, `dist/dialog-content.mjs` | Playback, chart, explanations and dialogs               |
+| `dist/export.mjs`                                                  | Daily CSV results and parameter columns                 |
 | `test/*.test.mjs`                                                  | Model, worker and presentation regression checks        |

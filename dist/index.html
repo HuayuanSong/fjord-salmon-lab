@@ -333,7 +333,7 @@
                   Fish weight</button
                 ><button data-metric="N" aria-pressed="false">Survival</button>
               </div>
-              <label class="check-label small"
+              <label id="band-control" class="check-label small"
                 ><input id="show-band" type="checkbox" checked /> Assumption
                 range</label
               >
@@ -355,9 +355,11 @@
               >
             </div>
             <p class="chart-note">
-              The shaded range tests four alternative parameter sets. It is not
-              a confidence interval. The full season is shown; the vertical line
-              follows playback.
+              <span id="band-note"
+                >The shading shows how the results vary across four alternative
+                parameter sets. It is not a confidence interval.</span
+              >
+              The vertical line tracks the current day across the full season.
             </p>
           </section>
         </section>

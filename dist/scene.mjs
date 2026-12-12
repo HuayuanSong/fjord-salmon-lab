@@ -9,14 +9,27 @@ export class OceanScene {
     this.reduced = this.motionPreference.matches;
     this.motionPreference.addEventListener("change", (event) => {
       this.reduced = event.matches;
-      this.dirty = true;
+      this.scheduleFrame();
     });
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
     this.start = performance.now();
     this.lastDraw = 0;
     this.draw = this.draw.bind(this);
-    requestAnimationFrame(this.draw);
+    this.frame = null;
+    this.inView = true;
+    if ("IntersectionObserver" in window) {
+      this.visibility = new IntersectionObserver((entries) => {
+        this.inView = entries.at(-1).isIntersecting;
+        this.scheduleFrame();
+      });
+      this.visibility.observe(canvas);
+    }
+    document.addEventListener("visibilitychange", () => this.scheduleFrame());
+  }
+  scheduleFrame() {
+    if (this.inView && !document.hidden && this.frame === null)
+      this.frame = requestAnimationFrame(this.draw);
   }
   resize() {
     const bounds = this.canvas.getBoundingClientRect();
@@ -26,12 +39,12 @@ export class OceanScene {
     this.dpr = pixelRatio;
     this.width = bounds.width;
     this.height = bounds.height;
-    this.dirty = true;
+    this.scheduleFrame();
   }
   update(record, showLice) {
     this.record = record;
     this.showLice = showLice;
-    this.dirty = true;
+    this.scheduleFrame();
   }
   drawFish(context, x, y, size, direction, phase, depth, lice) {
     context.save();
@@ -110,13 +123,15 @@ export class OceanScene {
     context.restore();
   }
   draw(now) {
-    requestAnimationFrame(this.draw);
-    if (document.hidden) return;
-    if (now - this.lastDraw < 40 || (this.reduced && !this.dirty)) return;
+    this.frame = null;
+    if (!this.inView || document.hidden || !this.width) return;
+    // Reduced motion still needs a fresh frame after edits or a resize.
+    if (!this.reduced) {
+      this.scheduleFrame();
+      if (now - this.lastDraw < 40) return;
+    }
     this.lastDraw = now;
-    this.dirty = false;
     const context = this.context;
-    if (!this.width) return;
     const w = this.width,
       h = this.height,
       sx = w / 1000,

@@ -37,24 +37,27 @@ test("rapid updates keep one calculation in flight and discard stale results", (
   assert.deepEqual(results, ["current"]);
 });
 
-test("worker errors fall back to the latest input and ignore later worker events", () => {
-  const worker = fakeWorker(),
-    results = [];
-  const runner = new SimulationRunner(
-    (result) => results.push(result),
-    () => worker,
-  );
-  runner.request({ fish: 10000 });
-  runner.request({ fish: 50000 });
-  worker.onerror({ preventDefault() {} });
-  assert.ok(worker.terminated);
-  assert.equal(results.length, 1);
-  assert.equal(results[0].main[0].N, 50000);
-  worker.respond({ id: 1, result: "obsolete" });
-  assert.equal(results.length, 1);
-  runner.request({ fish: 20000 });
-  assert.equal(results[1].main[0].N, 20000);
-});
+for (const event of ["error", "messageerror"]) {
+  test(`worker ${event} falls back to the latest input and ignores later worker events`, () => {
+    const worker = fakeWorker(),
+      results = [];
+    const runner = new SimulationRunner(
+      (result) => results.push(result),
+      () => worker,
+    );
+    runner.request({ fish: 10000 });
+    runner.request({ fish: 50000 });
+    worker["on" + event](new Event(event));
+    assert.ok(worker.terminated);
+    assert.equal(runner.busy, false);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].main[0].N, 50000);
+    worker.respond({ id: 1, result: "obsolete" });
+    assert.equal(results.length, 1);
+    runner.request({ fish: 20000 });
+    assert.equal(results[1].main[0].N, 20000);
+  });
+}
 
 test("unsupported workers and failed postMessage both retain the demo", () => {
   for (const createWorker of [
