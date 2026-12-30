@@ -2,6 +2,10 @@
 
 A visual, browser-only salmon-farm simulation. Explore a year of fish growth, sea-lice development and hypothetical interventions through an animated sea cage, a scrubbable timeline and comparison curves.
 
+**38-second demo** · What if the water were 3°C warmer? Follow 100,000 salmon through two simulated seasons and compare growth, survival, sea lice and total biomass on day 365.
+
+https://github.com/user-attachments/assets/6cfcf515-e104-448c-9890-76de6d875293
+
 ## Run locally
 
 Requires Python 3. No dependency installation or build is needed.
