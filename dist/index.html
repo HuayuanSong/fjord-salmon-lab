@@ -7,94 +7,111 @@
       name="description"
       content="Explore a year beneath the surface. An interactive, illustrative salmon-farm simulation of growth, sea lice and intervention."
     />
-    <meta name="theme-color" content="#18243b" />
-    <title>Fjord — A living systems lab</title>
+    <meta name="theme-color" content="#102442" />
+    <title>Fjord — Salmon Lab</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
+    <a class="skip" href="#lab">Skip to simulation</a>
     <header class="site-header">
-      <a class="brand" href="./" aria-label="Fjord home"
-        ><svg viewBox="0 0 44 30" aria-hidden="true">
-          <path
-            d="M3 15C14-1 28-1 36 15 28 31 14 31 3 15ZM34 15 43 7V23Z"
-            fill="currentColor"
-          />
-          <circle cx="12" cy="12" r="2" fill="#f4f7fd" /></svg
-        >FJORD<span>A living systems lab</span></a
-      >
-      <nav aria-label="Information">
-        <button class="text-button" data-dialog="guide">
-          How to explore <span>↗</span></button
-        ><button class="text-button" data-dialog="notes">
-          Model notes <span>↗</span>
-        </button>
-        <a
-          class="text-button repo-link"
-          href="https://github.com/HuayuanSong/fjord-salmon-lab"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View Fjord on GitHub (opens in a new tab)"
-          >GitHub <span aria-hidden="true">↗</span></a
-        >
-      </nav>
-    </header>
-    <main>
-      <section class="intro">
-        <div>
-          <p class="eyebrow">
-            <span class="tiny-line"></span> BENEATH THE SURFACE
-          </p>
-          <h1>A small ocean.<br /><em>A living system.</em></h1>
-        </div>
-        <div class="intro-aside">
-          <p>
-            Grow a school of salmon. Introduce a parasite.<br />
-            Change one thing, and watch the season unfold.
-          </p>
-          <span class="prototype-tag"
-            ><i></i> An illustrative science playground</span
+      <div class="header-inner">
+        <h1>
+          <a class="brand" href="./" aria-label="Fjord Salmon Lab home"
+            ><svg viewBox="0 0 44 30" aria-hidden="true">
+              <path
+                d="M3 15C14-1 28-1 36 15 28 31 14 31 3 15ZM34 15 43 7V23Z"
+                fill="currentColor"
+              />
+              <circle cx="12" cy="12" r="2" fill="#f4f7fd" /></svg
+            >FJORD<span>Salmon Lab</span></a
           >
-        </div>
-      </section>
+        </h1>
+        <nav aria-label="Information">
+          <button
+            class="text-button"
+            data-dialog="guide"
+            title="How to explore"
+            aria-label="How to explore"
+          >
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.25"
+              /></svg
+            ><span>How to explore</span>
+          </button>
+          <button
+            class="text-button"
+            data-dialog="notes"
+            aria-label="Model notes"
+          >
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"
+              /></svg
+            ><span>Model notes</span>
+          </button>
+          <a
+            class="text-button repo-link"
+            href="https://github.com/HuayuanSong/fjord-salmon-lab"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View Fjord on GitHub (opens in a new tab)"
+            >GitHub
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M6 18 18 6M6 6h12v12" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="lab">
       <div class="lab-layout">
         <aside class="controls" aria-label="Simulation settings">
-          <div class="section-heading">
-            <span class="step">01</span>
-            <h2>Choose your story</h2>
-          </div>
+          <h2 class="choose">Choose a scenario</h2>
           <div class="stories" role="group" aria-label="Prepared scenarios">
             <button class="story" data-preset="calm" aria-pressed="false">
-              <span class="story-icon">○</span
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M2 7q2 2 5 0t5 0 5 0 5 0M2 12q2 2 5 0t5 0 5 0 5 0M2 17q2 2 5 0t5 0 5 0 5 0"
+                /></svg
               ><span
                 ><strong>A calm start</strong
-                ><small>Just a school, growing.</small></span
-              ><span class="story-arrow">↗</span>
-            </button>
-            <button class="story" data-preset="lice" aria-pressed="false">
-              <span class="story-icon">✳</span
+                ><small>Growth without sea lice</small></span
+              ><i aria-hidden="true"></i></button
+            ><button class="story" data-preset="lice" aria-pressed="false">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M8 6 6 4m10 2 2-2M6 10 2 8m16 2 4-2M6 15l-4 2m16-2 4 2M8 19l-2 2m10-2 2 2"
+                />
+                <ellipse cx="12" cy="12.5" rx="6" ry="8" />
+                <circle cx="12" cy="10" r="1.5" /></svg
               ><span
                 ><strong>An unwelcome guest</strong
-                ><small>Sea lice enter the picture.</small></span
-              ><span class="story-arrow">↗</span>
-            </button>
-            <button
+                ><small>Introduce sea lice</small></span
+              ><i aria-hidden="true"></i></button
+            ><button
               class="story active"
               data-preset="response"
               aria-pressed="true"
             >
-              <span class="story-icon">↗</span
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M12 2c2 2 6 3.5 9 4 0 9-3 13-9 16-6-3-9-7-9-16 3-.5 7-2 9-4ZM8 12l3 3 5-6"
+                /></svg
               ><span
                 ><strong>A timely response</strong
-                ><small>Explore an intervention.</small></span
-              ><span class="story-arrow">↗</span>
-            </button>
-            <button class="story" data-preset="warm" aria-pressed="false">
-              <span class="story-icon">☼</span
+                ><small>Add an intervention</small></span
+              ><i aria-hidden="true"></i></button
+            ><button class="story" data-preset="warm" aria-pressed="false">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+                <circle cx="12" cy="12" r="5" /></svg
               ><span
                 ><strong>A warmer season</strong
-                ><small>Two populations feel the heat.</small></span
-              ><span class="story-arrow">↗</span>
+                ><small>Same events, warmer water</small></span
+              ><i aria-hidden="true"></i>
             </button>
           </div>
           <button
@@ -103,24 +120,31 @@
             aria-expanded="false"
             aria-controls="season-settings"
           >
-            Adjust temperature & events <span>+</span>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+              <circle cx="8.5" cy="7" r="2.5" />
+              <circle cx="15.5" cy="17" r="2.5" />
+            </svg>
+            Adjust temperature &amp; events <span>+</span>
           </button>
           <div id="season-settings" class="season-settings">
-            <div class="section-heading second">
-              <span class="step">02</span>
-              <h2>Shape the season</h2>
+            <div class="section-heading">
+              <h2>Conditions</h2>
               <button
-                class="icon-button"
+                class="text-button"
                 id="reset-settings"
-                title="Restore the selected story"
-                aria-label="Restore selected story settings"
+                title="Restore selected scenario"
+                aria-label="Restore selected scenario"
               >
-                ↺
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 4v6h6M3 10a9 9 0 1 1 .8 6" />
+                </svg>
+                Reset
               </button>
             </div>
             <label class="range-label" for="warming"
               >Water temperature
-              <output id="warming-value">Typical season</output></label
+              <output id="warming-value">Seasonal</output></label
             ><input
               id="warming"
               type="range"
@@ -144,7 +168,7 @@
               <span>Less food</span><span>More food</span>
             </div>
             <details class="settings-details" open>
-              <summary>Plan the events <span>+</span></summary>
+              <summary>Events</summary>
               <div class="event-settings">
                 <label class="check-label"
                   ><input id="infestation" type="checkbox" checked /> Introduce
@@ -185,53 +209,67 @@
               </div>
             </details>
             <button class="advanced-button" data-dialog="advanced">
-              Fine-tune the model <span>↗</span>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+                <circle cx="8.5" cy="7" r="2.5" />
+                <circle cx="15.5" cy="17" r="2.5" />
+              </svg>
+              Fine-tune the model
             </button>
             <p class="control-footnote">
-              Changes rerun the same 365-day season. These are simulated
-              outcomes, not farm forecasts.
+              Each change reruns the same 365 days. The model uses illustrative
+              assumptions and gives no farm-management advice.
             </p>
           </div>
         </aside>
         <section class="main-lab" aria-label="Living farm and results">
           <div class="ocean-card">
-            <div class="scene-heading">
-              <div>
-                <span class="scene-eyebrow">YOUR VIRTUAL FARM</span>
-                <h2 id="scene-title">A timely response</h2>
+            <div class="scene">
+              <canvas
+                id="ocean"
+                role="img"
+                aria-label="Illustrative salmon cage. The displayed school represents a sample of the fish. Their sizes reflect the simulated mean weight."
+              ></canvas>
+              <p id="parasite-note" hidden>Magnified parasite marks</p>
+              <div class="scene-overlay">
+                <div class="scene-day">
+                  <strong
+                    >Day <span id="day-number">0</span
+                    ><small> / 365</small></strong
+                  ><span id="season-name">Early spring</span>
+                </div>
+                <div class="scene-actions">
+                  <span class="water-temp"
+                    ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                      <path
+                        d="M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0M12 8v9M12 17v.2"
+                      /></svg
+                    ><strong id="temperature">7.7</strong> °C</span
+                  >
+                  <button id="show-lice" aria-pressed="false">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M2 12Q12 -3 22 12 12 27 2 12Z" />
+                      <circle cx="12" cy="12" r="3" /></svg
+                    ><span>Show lice</span>
+                  </button>
+                  <button
+                    id="motion"
+                    aria-label="Pause fish animation"
+                    title="Pause fish animation"
+                  >
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M8 5v14M16 5v14" /></svg
+                    ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="m7 4 12 8-12 8Z" />
+                    </svg>
+                  </button>
+                </div>
               </div>
-              <span class="water-temp"
-                ><span>≈</span><strong id="temperature">7.6</strong>°C</span
-              >
             </div>
-            <div class="scene-label">
-              <span class="live-dot"></span> A representative school · not to
-              scale
-              <span id="parasite-note" hidden
-                >Parasite marks are magnified.</span
-              >
-            </div>
-            <canvas
-              id="ocean"
-              role="img"
-              aria-label="Illustrative underwater salmon cage. Fish size follows simulated mean weight; the school is a representative sample, not individual tracked fish."
-            ></canvas>
             <div class="scene-footer">
-              <div class="scene-actions">
-                <button id="show-lice" aria-pressed="false">
-                  ✳ <span>Reveal the parasites</span></button
-                ><button data-dialog="fish">Meet the salmon ↗</button>
-              </div>
-              <div class="scene-caption" id="scene-caption">
-                A new cohort enters the water. The fish will grow in size, not
-                reproduce in this cage.
-              </div>
-              <div class="scene-day">
-                <span id="season-name">EARLY SPRING</span
-                ><strong
-                  >Day <span id="day-number">0</span
-                  ><small> / 365</small></strong
-                >
+              <div>
+                <h2 id="scene-title">A timely response</h2>
+                <p id="scene-caption">The school enters the water on day 0.</p>
               </div>
             </div>
           </div>
@@ -245,7 +283,9 @@
               aria-label="Rewind to day zero"
               title="Rewind"
             >
-              ↺
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 5v14m14-14L9 12l10 7V5Z" />
+              </svg>
             </button>
             <div class="timeline">
               <div
@@ -255,6 +295,7 @@
               ></div>
               <label class="sr-only" for="time">Simulation day</label
               ><input
+                aria-controls="chart"
                 id="time"
                 type="range"
                 min="0"
@@ -275,48 +316,63 @@
               </select></label
             >
           </div>
+
+          <div
+            class="event-row"
+            id="event-links"
+            role="group"
+            aria-label="Jump to an event"
+          ></div>
           <div class="metrics" aria-label="Current simulated state">
             <div class="metric">
               <span
                 >Fish alive
                 <button data-dialog="fish" aria-label="About fish numbers">
-                  ⓘ
-                </button></span
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                    <path
+                      d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.25"
+                    />
+                  </svg></button></span
               ><strong id="fish-count">100,000</strong
               ><small id="survival">100% of the original school</small>
             </div>
             <div class="metric">
               <span>Average weight</span
               ><strong id="fish-weight">0.15 <i>kg</i></strong
-              ><small>Per living fish</small>
+              ><small>Per fish</small>
             </div>
             <div class="metric">
               <span>Total biomass</span
               ><strong id="biomass">15.0 <i>t</i></strong
-              ><small>Fish count × average weight</small>
+              ><small>Count × weight</small>
             </div>
             <div class="metric">
               <span
                 >Adult female lice
                 <button data-dialog="parasites" aria-label="About lice counts">
-                  ⓘ
-                </button></span
-              ><strong id="lice-count">0.00</strong
-              ><small>Per living fish</small>
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                    <path
+                      d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.25"
+                    />
+                  </svg></button></span
+              ><strong id="lice-count">0.00</strong><small>Per fish</small>
             </div>
           </div>
+
           <section class="chart-card">
             <div class="chart-top">
               <div>
-                <p class="eyebrow">THE SEASON, IN NUMBERS</p>
-                <h2>One change. A different trajectory.</h2>
+                <h2>Compare the season</h2>
               </div>
               <button
                 id="download"
                 class="download-button"
                 title="Download simulated daily results"
               >
-                Export CSV ↓
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+                </svg>
+                Export CSV
               </button>
             </div>
             <div class="chart-toolbar">
@@ -344,62 +400,84 @@
               role="img"
               aria-label="Full-season simulated biomass with scenario comparisons"
             ></div>
-            <div class="chart-legend">
-              <span><i class="legend-line main-line"></i>Your scenario</span
-              ><span
-                ><i class="legend-line no-treatment-line"></i>Same conditions,
-                no intervention</span
-              ><span
-                ><i class="legend-line clean-line"></i>No parasites or
-                intervention</span
-              >
+
+            <div class="comparison-head">
+              <strong id="comparison-day">Day 0</strong
+              ><span>Drag across the chart to change the day.</span>
             </div>
+            <dl class="chart-legend">
+              <div>
+                <dt><i class="legend-line main-line"></i>Your scenario</dt>
+                <dd id="compare-main">—</dd>
+              </div>
+              <div>
+                <dt>
+                  <i class="legend-line no-treatment-line"></i>Without
+                  intervention
+                </dt>
+                <dd id="compare-untreated">—</dd>
+              </div>
+              <div>
+                <dt>
+                  <i class="legend-line clean-line"></i>Without parasites or
+                  intervention
+                </dt>
+                <dd id="compare-clean">—</dd>
+              </div>
+            </dl>
             <p class="chart-note">
               <span id="band-note"
-                >The shading shows how the results vary across four alternative
-                parameter sets. It is not a confidence interval.</span
+                >Shading shows the range across four alternative sets of
+                assumptions. It does not represent a confidence interval.</span
               >
-              The vertical line tracks the current day across the full season.
+              The vertical line follows the day selected on the timeline.
             </p>
+          </section>
+          <section class="takeaway">
+            <div>
+              <h2 id="takeaway-title">
+                A living system has more than one outcome.
+              </h2>
+              <p id="takeaway-text">
+                Explore growth, survival and parasite burden together.
+              </p>
+            </div>
+            <button id="jump-end">
+              See day 365
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </button>
           </section>
         </section>
       </div>
-      <section class="takeaway">
-        <div class="takeaway-mark">↳</div>
-        <div>
-          <p class="eyebrow">AT THE END OF THIS SIMULATED YEAR</p>
-          <h2 id="takeaway-title">
-            A living system has more than one outcome.
-          </h2>
-          <p id="takeaway-text">
-            Explore growth, survival and parasite burden together.
-          </p>
-        </div>
-        <button id="jump-end">See day 365 <span>→</span></button>
-      </section>
       <section class="learn-section">
-        <div>
-          <p class="eyebrow">THREE THINGS TO NOTICE</p>
-          <h2>Look a little closer.</h2>
-        </div>
+        <h2>How the model works</h2>
         <div class="learning-grid">
-          <button class="learning-card" data-dialog="fish">
-            <span class="learning-number">01 / GROWTH</span>
-            <h3>Bigger fish.<br />Not more fish.</h3>
-            <p>A school can gain biomass even while losing fish.</p>
-            <span class="learn-link">Follow the numbers ↗</span></button
-          ><button class="learning-card" data-dialog="parasites">
-            <span class="learning-number">02 / LIFE CYCLES</span>
-            <h3>What survives<br />can return.</h3>
-            <p>An intervention affects some stages more than others.</p>
-            <span class="learn-link">Meet the parasite ↗</span></button
-          ><button class="learning-card" data-dialog="uncertainty">
-            <span class="learning-number">03 / ASSUMPTIONS</span>
-            <h3>One forecast.<br />Many possibilities.</h3>
-            <p>Change the assumptions and the outcome changes too.</p>
-            <span class="learn-link">Explore uncertainty ↗</span>
+          <button data-dialog="fish">
+            What makes biomass rise?
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M6 18 18 6M6 6h12v12" />
+            </svg>
+          </button>
+          <button data-dialog="parasites">
+            Why can sea lice return?
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M6 18 18 6M6 6h12v12" />
+            </svg>
+          </button>
+          <button data-dialog="uncertainty">
+            How much do assumptions matter?
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M6 18 18 6M6 6h12v12" />
+            </svg>
           </button>
         </div>
+        <p>
+          The school represents a sample of the simulated population. The
+          illustration is drawn to show changes in size and survival. All
+          results are illustrative.
+        </p>
       </section>
     </main>
     <footer>
@@ -422,9 +500,11 @@
     </footer>
     <dialog id="info-dialog" aria-labelledby="dialog-title">
       <div class="dialog-top">
-        <span class="eyebrow">A CLOSER LOOK</span
+        <span>FJORD · Salmon Lab</span
         ><button id="close-dialog" class="icon-button" aria-label="Close panel">
-          ✕
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M6 18 18 6" />
+          </svg>
         </button>
       </div>
       <div id="dialog-content"></div>

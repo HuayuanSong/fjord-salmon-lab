@@ -37,6 +37,7 @@ let parameters = { ...DEFAULTS },
   metric = "B",
   showLice = false,
   data = null;
+const chart = $("chart");
 const scene = new OceanScene($("ocean"));
 const simulation = new SimulationRunner((result) => {
   data = result;
@@ -67,8 +68,16 @@ function syncControls() {
     $(k).checked = parameters[k];
   $("warming-value").textContent =
     parameters.warming === 0
-      ? "Typical season"
+      ? "Seasonal"
       : `${parameters.warming > 0 ? "+" : ""}${parameters.warming.toFixed(1)}°C`;
+  for (const field of document.querySelectorAll(
+    ".season-settings input[type=range]",
+  )) {
+    const fraction =
+      (field.valueAsNumber - Number(field.min)) /
+      (Number(field.max) - Number(field.min));
+    field.style.setProperty("--played", `${100 * fraction}%`);
+  }
   $("feed-value").textContent = `${Math.round(parameters.feed * 100)}%`;
   for (const k of ["seedDay", "treatmentDay"])
     $(k + "-value").textContent = `Day ${parameters[k]}`;
@@ -87,7 +96,7 @@ function syncControls() {
     ? preset.name
     : "Your own experiment";
   const reset = $("reset-settings");
-  reset.title = `Restore settings for “${preset.name}”`;
+  reset.title = `Reset to “${preset.name}”`;
   reset.setAttribute("aria-label", reset.title);
 }
 function choosePreset(key) {
@@ -128,7 +137,7 @@ $("reset-settings").addEventListener("click", () =>
 function pause() {
   if (playbackFrame !== null) cancelAnimationFrame(playbackFrame);
   playbackFrame = null;
-  $("play-icon").textContent = "▶";
+  $("play").classList.remove("playing");
   $("play-label").textContent = day >= DAYS ? "Replay" : "Play season";
   $("play").setAttribute(
     "aria-label",
@@ -145,27 +154,17 @@ $("play").addEventListener("click", () => {
     pendingDays = 0;
     lastPlaybackTime = performance.now();
     playbackFrame = requestAnimationFrame(tick);
-    $("play-icon").textContent = "Ⅱ";
+    $("play").classList.add("playing");
     $("play-label").textContent = "Pause";
     $("play").setAttribute("aria-label", "Pause the season");
   }
 });
-$("rewind").addEventListener("click", () => {
-  day = 0;
-  pause();
-  renderDay();
-});
+$("rewind").addEventListener("click", () => seekTo(0));
 $("speed").addEventListener("change", (e) => (speed = Number(e.target.value)));
-$("time").addEventListener("input", (e) => {
-  day = Number(e.target.value);
-  pause();
-  renderDay();
-});
+$("time").addEventListener("input", (e) => seekTo(Number(e.target.value)));
 $("jump-end").addEventListener("click", () => {
-  day = DAYS;
-  pause();
-  renderDay();
-  $("ocean").scrollIntoView({
+  seekTo(DAYS);
+  $("day-number").scrollIntoView({
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "instant"
       : "smooth",
@@ -177,9 +176,18 @@ $("show-lice").addEventListener("click", () => {
   $("parasite-note").hidden = !showLice;
   $("show-lice").setAttribute("aria-pressed", String(showLice));
   $("show-lice").querySelector("span").textContent = showLice
-    ? "Hide the parasites"
-    : "Reveal the parasites";
+    ? "Hide lice"
+    : "Show lice";
   renderDay();
+});
+$("motion").addEventListener("click", () => {
+  scene.setMotionPaused(!scene.motionPaused);
+  const label = scene.motionPaused
+    ? "Resume fish animation"
+    : "Pause fish animation";
+  $("motion").setAttribute("aria-label", label);
+  $("motion").title = label;
+  $("motion").classList.toggle("paused", scene.motionPaused);
 });
 function tick(now) {
   playbackFrame = requestAnimationFrame(tick);
@@ -196,16 +204,41 @@ function tick(now) {
     if (day === DAYS) pause();
   }
 }
+const comparisons = ["main", "untreated", "clean"].map((series) => [
+  series,
+  $("compare-" + series),
+]);
+function metricValue(x) {
+  switch (metric) {
+    case "B":
+      return x.toFixed(1) + " t";
+    case "W":
+      return x.toFixed(2) + " kg";
+    case "N":
+      return x.toFixed(1) + "%";
+    case "lice":
+      return x.toFixed(2) + " per fish";
+  }
+}
 function renderDay() {
   if (!data) return;
   const record = data.main[day];
   $("time").value = day;
   $("day-number").textContent = day;
   $("temperature").textContent = record.T.toFixed(1);
-  $("season-name").textContent = seasonLabel(day);
+  const season = seasonLabel(day);
+  $("season-name").textContent =
+    day === DAYS ? "Complete" : season[0] + season.slice(1).toLowerCase();
+  $("time").setAttribute("aria-valuetext", `Day ${day} of ${DAYS}`);
+  $("time").style.setProperty("--played", `${(100 * day) / DAYS}%`);
+  $("comparison-day").textContent = `Day ${day}`;
+  for (const [series, node] of comparisons) {
+    const next = metricValue(value(data[series][day]));
+    if (node.textContent !== next) node.textContent = next;
+  }
   $("fish-count").textContent = numberFormatter.format(Math.round(record.N));
   $("survival").textContent =
-    `${((100 * record.N) / data.p.fish).toFixed(1)}% of the original school`;
+    `${((100 * record.N) / data.p.fish).toFixed(1)}% survival`;
   $("fish-weight").innerHTML = `${(record.W / 1000).toFixed(2)} <i>kg</i>`;
   $("biomass").innerHTML = `${record.B.toFixed(1)} <i>t</i>`;
   $("lice-count").textContent = record.lice.toFixed(2);
@@ -226,17 +259,64 @@ function renderDay() {
   }
 }
 function renderMarkers() {
-  const parameters = data.p;
-  const markers = treatmentDays(parameters).map(
-    (day) =>
-      `<span class="event-marker treatment" style="left:${(day / DAYS) * 100}%" title="Intervention on day ${day}"></span>`,
-  );
-  if (parameters.infestation)
-    markers.push(
-      `<span class="event-marker" style="left:${(parameters.seedDay / DAYS) * 100}%" title="Lice introduced on day ${parameters.seedDay}"></span>`,
-    );
-  $("event-markers").innerHTML = markers.join("");
+  const events = treatmentDays(data.p).map((day) => ({
+    day,
+    label: "Intervention",
+    type: "treatment",
+  }));
+  if (data.p.infestation)
+    events.push({
+      day: data.p.seedDay,
+      label: "Sea lice arrive",
+      type: "arrival",
+    });
+  events.sort((a, b) => a.day - b.day);
+  $("event-markers").innerHTML = events
+    .map(
+      ({ day, type }) =>
+        `<span class="event-marker ${type}" style="left:${(100 * day) / DAYS}%"></span>`,
+    )
+    .join("");
+  $("event-links").innerHTML = events.length
+    ? events
+        .map(
+          ({ day, label, type }) =>
+            `<button type="button" class="${type}" data-jump="${day}"><i></i>${label} · Day ${day}</button>`,
+        )
+        .join("")
+    : "<span>No scheduled events this season</span>";
 }
+function seekTo(target) {
+  day = Math.max(0, Math.min(DAYS, Math.round(target)));
+  pause();
+  renderDay();
+}
+$("event-links").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-jump]");
+  if (button) seekTo(Number(button.dataset.jump));
+});
+
+// The chart and playback slider refer to the same day. The slider remains
+// keyboard-accessible and is the source of the day shown to assistive technology.
+function seekOnChart(e) {
+  const bounds = chart.getBoundingClientRect();
+  if (!bounds.width) return;
+  const x = ((e.clientX - bounds.left) * chartWidth) / bounds.width;
+  const span = chartX(DAYS) - chartX(0);
+  if (span > 0) seekTo((DAYS * (x - chartX(0))) / span);
+}
+chart.addEventListener("pointerdown", (e) => {
+  if (!data || !e.isPrimary || e.button !== 0) return;
+  chart.setPointerCapture(e.pointerId);
+  if (e.pointerType === "mouse") seekOnChart(e);
+});
+chart.addEventListener("pointermove", (e) => {
+  if (e.isPrimary && chart.hasPointerCapture(e.pointerId) && e.buttons)
+    seekOnChart(e);
+});
+chart.addEventListener("pointerup", (e) => {
+  if (e.isPrimary && chart.hasPointerCapture(e.pointerId)) seekOnChart(e);
+});
 const METRICS = {
   B: { name: "Biomass", unit: "tonnes", band: true },
   lice: { name: "Adult female lice", unit: "per fish", band: true },
@@ -264,8 +344,8 @@ function chartY(value) {
 }
 function renderChart() {
   if (!data) return;
-  chartWidth = Math.max(200, $("chart").clientWidth);
-  chartHeight = $("chart").clientHeight;
+  chartWidth = Math.max(200, chart.clientWidth);
+  chartHeight = chart.clientHeight;
   chartScale =
     parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
   let max = 0;
@@ -327,8 +407,8 @@ function renderChart() {
   ])
     svg += `<path d="${path(rows)}" fill="none" stroke="${color}" stroke-width="${dash ? 1.8 : 2.8}" stroke-dasharray="${dash}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   svg += `<line id="cursor-line" x1="${chartX(0)}" y1="${30 * chartScale}" x2="${chartX(0)}" y2="${chartHeight - 46 * chartScale}" stroke="var(--chart-main)" stroke-opacity=".45" stroke-dasharray="3 4"/><circle id="cursor-dot" cx="${chartX(0)}" cy="${chartY(0)}" r="4" fill="var(--chart-main)" stroke="var(--paper)" stroke-width="2"/></svg>`;
-  $("chart").innerHTML = svg;
-  $("chart").setAttribute(
+  chart.innerHTML = svg;
+  chart.setAttribute(
     "aria-label",
     `${METRICS[metric].name}, full-season simulated comparison. Your scenario ends at ${value(data.main.at(-1)).toFixed(2)} ${METRICS[metric].unit}. Without intervention, ${value(data.untreated.at(-1)).toFixed(2)}. Without parasites or intervention, ${value(data.clean.at(-1)).toFixed(2)}.`,
   );
@@ -349,11 +429,11 @@ document.querySelectorAll("[data-metric]").forEach((button) =>
 $("show-band").addEventListener("change", renderChart);
 new ResizeObserver(() => {
   if (
-    Math.abs($("chart").clientWidth - chartWidth) > 1 ||
-    Math.abs($("chart").clientHeight - chartHeight) > 1
+    Math.abs(chart.clientWidth - chartWidth) > 1 ||
+    Math.abs(chart.clientHeight - chartHeight) > 1
   )
     renderChart();
-}).observe($("chart"));
+}).observe(chart);
 function renderTakeaway() {
   const scenarioEnd = data.main.at(-1),
     untreatedEnd = data.untreated.at(-1),
